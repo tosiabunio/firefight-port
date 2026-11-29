@@ -83,7 +83,7 @@ The web version is new. It runs the same code as the desktop version, built as W
 
 In a browser:
 - The game pauses while its tab or window is not in front, as the desktop version pauses when its window loses the focus.
-- While the game runs, closing or reloading the page asks for confirmation. On Windows and Linux, Ctrl+W closes a tab, and Ctrl is the secondary fire key.
+- On Windows and Linux, Ctrl+W closes a tab, and Ctrl (secondary fire) with W (thrust) makes that shortcut. In full screen in Chrome and Edge the game keeps the keys, so Ctrl+W, Esc and the function keys reach the game; hold Esc to leave full screen. In a window, and in other browsers, closing or reloading the page while the game runs asks for confirmation.
 - To quit, use the menu: Esc, then *Mission*, *Quit Game*. On macOS, Cmd+Q quits the browser itself.
 - The settings and pilots are stored by the browser for this site, so clearing the site's data removes them.
 - Options go in the address: `?stretch` shows the picture at 4:3, `?demo=level1` plays one recorded demo, and `?asyncify` picks the fallback version.

@@ -122,9 +122,43 @@ function argumentsFromUrl() {
   return args;
 }
 
+// Keyboard Lock (Chrome and Edge only): in full screen these keys go to the game, not to the
+// browser, even with Ctrl, Alt or Shift held. Left Ctrl fires and W thrusts, so the game presses
+// Ctrl+W, which closes the tab, and a page can't cancel it otherwise. Also Ctrl+PageUp and
+// PageDown (fire, change weapon) switch tabs, and Ctrl+T, Ctrl+N and Ctrl+Shift+Q have other
+// letters on other layouts. The game reads every F key, and F11 would leave full screen. A short
+// Esc goes to the game (its menu) and keeps full screen and the mouse; holding Esc leaves full
+// screen. Tab, the modifiers and the system keys stay with the system, so Alt+Tab still works.
+const keyboard = navigator.keyboard && typeof navigator.keyboard.lock === 'function'
+               ? navigator.keyboard : null;
+const lockedKeys = [
+  ...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (letter) => 'Key' + letter),
+  ...Array.from('0123456789', (digit) => 'Digit' + digit),
+  ...Array.from({ length: 12 }, (_, i) => 'F' + (i + 1)),
+  'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown',
+  'Minus', 'Equal', 'NumpadSubtract', 'NumpadAdd',
+];
+
+function lockKeyboard() {
+  if (keyboard)
+    keyboard.lock(lockedKeys).catch((error) => console.log('Fire Fight: no keyboard lock', error));
+}
+
+// The lock works only in full screen, so it is taken on the way in and given back on the way out
+// (also when the game asks for full screen itself, with ?fullscreen).
+document.addEventListener('fullscreenchange', () => {
+  if (!keyboard)
+    return;
+  if (document.fullscreenElement)
+    lockKeyboard();
+  else
+    keyboard.unlock();
+});
+
 // Sound, pointer lock and full screen each need a user gesture, so the game starts on a click.
 function start(fullscreen) {
   if (fullscreen) {
+    lockKeyboard();  // before full screen, as the specification recommends
     const page = document.documentElement;
     const request = page.requestFullscreen || page.webkitRequestFullscreen;
     if (request)
@@ -140,12 +174,13 @@ document.getElementById('play').addEventListener('click', () => start(false));
 document.getElementById('play-fullscreen').addEventListener('click', () => start(true));
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
-// Ctrl+W closes the tab, and a page can't prevent it; Left Ctrl fires and W thrusts. While the
-// game runs, the browser asks before the page goes.
+// In a window, and in browsers without Keyboard Lock, Ctrl+W still closes the tab (see
+// lockedKeys). While the game runs, the browser asks before the page goes, for a reload too.
+// preventDefault asks in current browsers; a returnValue that isn't empty in older ones.
 addEventListener('beforeunload', (event) => {
   if (running) {
     event.preventDefault();
-    event.returnValue = '';
+    event.returnValue = true;
   }
 });
 
